@@ -11,34 +11,35 @@ flowchart LR
 
     %% Registro
     A --> S[Registro /accounts/signup/]
-    S -->|form válido| V{¿email y usuario libres?}
-    V -- No --> S[Mostrar errores<br/>(email o username en uso)]
-    V -- Sí --> C[Crear User: is_active=True<br/>email_verified=False<br/>UserProfile.set_new_code()<br/>enviar código + session['verify_email']]
+    S -->|form valido| V{email y usuario libres?}
+    V -- No --> S[Mostrar errores\n(email o username en uso)]
+    V -- Si --> C[Crear User: is_active=True\nemail_verified=False\nUserProfile.set_new_code()\nenviar codigo + session[verify_email]]
     C --> VE[/Verificar email /verificar-email/]
 
-    %% Verificación
-    VE -->|Enviar código| CK{¿Código válido y vigente?}
-    CK -- Sí --> OK[Marcar email_verified=True<br/>limpiar code/expira/tries]
+    %% Verificacion
+    VE -->|Enviar codigo| CK{Codigo valido y vigente?}
+    CK -- Si --> OK[Marcar email_verified=True\nlimpiar code/expira/tries]
     OK --> LG[Redirigir a Login /accounts/login/]
 
-    CK -- No (incorrecto) --> INC[tries += 1;<br/>"Código incorrecto"]
-    INC -->|tries &lt; MAX_TRIES| VE
-    INC -->|tries ≥ MAX_TRIES| CD[reset tries=0;<br/>cooldown 60s para reenviar]
+    CK -- No (incorrecto) --> INC[tries += 1\n"Codigo incorrecto"]
+    INC -->|tries < MAX_TRIES| VE
+    INC -->|tries >= MAX_TRIES| CD[reset tries=0\ncooldown 60s para reenviar]
     CD --> VE
 
-    CK -- No (expirado) --> EXP["Código expiró"]
+    CK -- No (expirado) --> EXP["El codigo expiro"]
     EXP --> VE
 
-    %% Reenvío
-    VE -->|Reenviar| RB{¿Bucket y cooldown OK?}
-    RB -- No --> VE["Esperá N segundos para reenviar"]
-    RB -- Sí --> ROK[Generar nuevo código;<br/>tries=0; enviar email]
+    %% Reenvio
+    VE -->|Reenviar| RB{Bucket y cooldown OK?}
+    RB -- No --> VE["Espera N segundos para reenviar"]
+    RB -- Si --> ROK[Generar nuevo codigo\ntries=0; enviar email]
     ROK --> VE
 
     %% Banner en Mi Perfil para no verificados
     C -.-> MP[/Mi Perfil/]
-    MP -->|email_verified=False| BAN[Banner "Verificá tu correo"<br/>+ botón a verificar]
+    MP -->|email_verified=False| BAN[Banner "Verifica tu correo"\n+ boton a verificar]
     BAN --> VE
+
 
 ```
 
