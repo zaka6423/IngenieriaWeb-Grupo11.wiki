@@ -50,27 +50,19 @@ stateDiagram-v2
     [*] --> Anonimo
 
     state "Cuenta" as Cuenta {
-        %% Estados principales
-        Registrado_NoVerificado: is_active=True\nemail_verified=False
-        Verificada: is_active=True\nemail_verified=True
-        Suspendida: is_active=False
-
-        %% Sub-estados para no verificado
-        state Registrado_NoVerificado {
-            [*] --> Normal
-            Normal --> Normal: Código incorrecto\n(tries &lt; MAX_TRIES)
-            Normal --> Cooldown: tries ≥ MAX_TRIES\nreset tries=0; cooldown 60s (REENVIAR)
-            Cooldown --> Normal: vence cooldown
-        }
+        Inactivo : Creado pero sin activar\n(espera activación)
+        Activo : Puede iniciar sesión y acceder
+        Suspendido : Bloqueado por administrador
+        ResetPendiente : Solicitó reset de contraseña
     }
 
-    %% Transiciones
-    Anonimo --> Cuenta.Registrado_NoVerificado: Registro OK
-    Anonimo --> Cuenta.Verificada: Login (ya verificado)
-    Anonimo --> Cuenta.Registrado_NoVerificado: Login (no verificado)
-    Cuenta.Registrado_NoVerificado --> Cuenta.Verificada: Verificación exitosa
-    Cuenta.Registrado_NoVerificado --> Cuenta.Suspendida: Admin desactiva
-    Cuenta.Verificada --> Cuenta.Suspendida: Admin desactiva
-    Cuenta.Suspendida --> Anonimo: No puede iniciar sesión
-
+    Anonimo --> Cuenta.Inactivo : Registro (con activación por email)
+    Anonimo --> Cuenta.Activo : Registro (sin activación\nlogin automático)
+    Cuenta.Inactivo --> Cuenta.Activo : Activación por email o admin
+    Cuenta.Activo --> Cuenta.Suspendido : Suspender (admin)
+    Cuenta.Suspendido --> Cuenta.Activo : Rehabilitar (admin)
+    Cuenta.Activo --> Cuenta.ResetPendiente : Solicita reset pass
+    Cuenta.ResetPendiente --> Cuenta.Activo : Confirma reset
+    Anonimo --> Cuenta.Activo : Login
+    Cuenta.Activo --> Anonimo : Logout
 ```
