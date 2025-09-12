@@ -4,43 +4,38 @@
 
 ```mermaid
 flowchart LR
-    %% Acceso a sección privada
     A[Home /] -->|Ir a privada| P[/Privada /privada/]
     P -->|no logueado| L[Login /accounts/login/?next=/privada/]
     L -->|login OK| P
 
-    %% Registro
     A --> S[Registro /accounts/signup/]
     S -->|form valido| V{email y usuario libres?}
-    V -- No --> S[Mostrar errores\n(email o username en uso)]
-    V -- Si --> C[Crear User: is_active=True\nemail_verified=False\nUserProfile.set_new_code()\nenviar codigo + session[verify_email]]
+    V -- no --> SErr[Errores: email o username en uso]
+    SErr --> S
+    V -- si --> C[Crear user activo y no verificado; generar codigo; enviar; guardar email en sesion]
     C --> VE[/Verificar email /verificar-email/]
 
-    %% Verificacion
-    VE -->|Enviar codigo| CK{Codigo valido y vigente?}
-    CK -- Si --> OK[Marcar email_verified=True\nlimpiar code/expira/tries]
-    OK --> LG[Redirigir a Login /accounts/login/]
+    VE -->|enviar codigo| CK{codigo valido y vigente?}
+    CK -- si --> OK[marcar verificado y limpiar codigo]
+    OK --> LG[Login /accounts/login/]
 
-    CK -- No (incorrecto) --> INC[tries += 1\n"Codigo incorrecto"]
-    INC -->|tries < MAX_TRIES| VE
-    INC -->|tries >= MAX_TRIES| CD[reset tries=0\ncooldown 60s para reenviar]
+    CK -- no, incorrecto --> INC[sumar intento y mostrar mensaje]
+    INC -- restan intentos --> VE
+    INC -- llego al maximo --> CD[reset de intentos y cooldown 60s para reenviar]
     CD --> VE
 
-    CK -- No (expirado) --> EXP["El codigo expiro"]
+    CK -- no, expirado --> EXP[codigo expirado, pedir reenviar]
     EXP --> VE
 
-    %% Reenvio
-    VE -->|Reenviar| RB{Bucket y cooldown OK?}
-    RB -- No --> VE["Espera N segundos para reenviar"]
-    RB -- Si --> ROK[Generar nuevo codigo\ntries=0; enviar email]
+    VE -->|Reenviar| RB{bucket y cooldown OK?}
+    RB -- no --> WAIT[esperar segundos para reenviar]
+    WAIT --> VE
+    RB -- si --> ROK[nuevo codigo, intentos en 0 y enviar]
     ROK --> VE
 
-    %% Banner en Mi Perfil para no verificados
     C -.-> MP[/Mi Perfil/]
-    MP -->|email_verified=False| BAN[Banner "Verifica tu correo"\n+ boton a verificar]
+    MP -->|no verificado| BAN[banner: verifica tu correo]
     BAN --> VE
-
-
 ```
 
 ---
