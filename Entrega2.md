@@ -63,6 +63,4 @@ stateDiagram-v2
     Cuenta.Suspendido --> Cuenta.Activo : Rehabilitar (admin)
     Cuenta.Activo --> Cuenta.ResetPendiente : Solicita reset pass
     Cuenta.ResetPendiente --> Cuenta.Activo : Confirma reset
-    Anonimo --> Cuenta.Activo : Login
-    Cuenta.Activo --> Anonimo : Logout
 ```
